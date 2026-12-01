@@ -6,13 +6,13 @@
   - Sofía da Silva
 
 ### Responsabilidades iniciales
-El reparto definitivo de liderazgo por módulo (procesador Python, workflow n8n/Gemini, y pruebas/documentación) se acordará en Discord antes de iniciar la implementación de la siguiente tarea. Independientemente del liderazgo por tarea, los tres integrantes participarán en el diseño, las pruebas y la comprensión completa del sistema de cara a la defensa oral.
+El reparto de liderazgo por módulo (procesador Python, workflow n8n/Gemini, y pruebas/documentación) se acordará en Discord antes de iniciar la siguiente tarea. Independientemente del liderazgo por tarea, los tres integrantes participarán en el diseño, las pruebas y la comprensión completa del sistema de cara a la defensa oral.
 
 ### Acuerdos de coordinación y repositorio
-- **Canal de comunicación:** Discord (coordinación diaria, dudas técnicas y acuerdos de revisión).
-- **Repositorio Git:** `https://github.com/sosoph11/Sistema_consultas.git`
+- **Canal de comunicación:** Discord (se hará una coordinación diaria para plantear dudas técnicas y acuerdos de revisión).
+- **Repositorio Git:** "https://github.com/sosoph11/Sistema_consultas"
 - **Flujo de trabajo y revisión entre pares:**
-  - Trabajar cambios significativos en ramas separadas (o commits pequeños y descriptivos por tarea) antes de integrarlos a `main`.
+  - Trabajar cambios significativos en ramas separadas antes de integrarlos a `main`.
   - Al menos un compañero revisa cada cambio antes de integrarlo, verificando cumplimiento del contrato de `especificacion_tecnica.md` y legibilidad.
   - Nunca subir claves de API, archivos `.env`, credenciales exportadas de n8n ni copias del volumen de Docker al repositorio.
 
@@ -22,7 +22,7 @@ El reparto definitivo de liderazgo por módulo (procesador Python, workflow n8n/
 3. **Registro crítico:** documentar explícitamente en esta bitácora qué contenido generado con IA se aceptó, qué se corrigió y qué se descartó con su motivo.
 4. **Comprensión compartida:** todo archivo incorporado al repositorio debe ser entendido y explicable por cualquiera de los tres integrantes.
 
----
+
 
 ## Registro de trabajo
 
@@ -43,9 +43,7 @@ El reparto definitivo de liderazgo por módulo (procesador Python, workflow n8n/
   - También se revisó cuidadosamente la diferencia entre una negación explícita institucional (`resolved`, como gratuidad o ausencia de sede presencial) y la falta de información publicada sobre disponibilidad futura (`needs_review`, como cursos presenciales en enero de 2027).
 - **Uso de IA o ayuda externa y cómo se verificó:**
   - Se utilizó un asistente de IA para estructurar el borrador inicial de `docs/diseno.md` y `docs/bitacora.md` a partir de los documentos oficiales del starter (`especificacion_tecnica.md`, `knowledge_base.md`, `inbox/consulta_*.txt`, `criterios_evaluacion.md` y `plantillas/`).
-  - *Verificación pendiente/realizada:* contrastar cada regla de estado, los 6 campos del contrato, las 7 categorías, las 5 fuentes y la clasificación esperada de las 12 consultas directamente contra `especificacion_tecnica.md` y `knowledge_base.md` antes de hacer commit.
-- **Material generado que se corrigió o descartó y motivo:**
-  - *[Completar luego de la revisión del equipo en Discord: por ejemplo, ajustes al reparto de tareas, correcciones de redacción o decisiones que el equipo haya modificado respecto del borrador inicial].*
+
 - **Próximos pasos y responsables:**
   - Confirmar en Discord el nombre del equipo, el reparto inicial de tareas y el protocolo de uso de IA, y subir `docs/diseno.md` y `docs/bitacora.md` al repositorio (`https://github.com/sosoph11/Sistema_consultas.git`) — *Responsables: todo el equipo*.
-  - Iniciar la siguiente tarea: preparar y verificar el entorno local (Docker con n8n 2.46.5, Python 3.11+ y clave de Gemini API siguiendo `guia_de_inicio.md`) — *Responsable: a definir en Discord*.
+  - Iniciar la siguiente tarea: preparar y verificar el entorno local (Docker con n8n 2.46.5, Python 3.11+ y clave de Gemini API siguiendo `guia_de_inicio.md`)
