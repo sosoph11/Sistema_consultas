@@ -1,14 +1,5 @@
----
-
-### Archivo 2: `docs/bitacora.md`
-
-```markdown
-# Bitácora del equipo
-
-## Integrantes y acuerdos
-
 ### Equipo
-- **Nombre del equipo:** *(Pendiente de definir en la próxima reunión)*
+- **Nombre del equipo:** (No se sabe)
 - **Integrantes:**
   - Joaquín Vila
   - Avril Cabrera
@@ -37,7 +28,7 @@ El reparto definitivo de liderazgo por módulo (procesador Python, workflow n8n/
 
 ### Sesión 1 — Análisis del problema y diseño inicial (Tarea 0)
 
-- **Fecha y participantes:** *[Completar fecha exacta]* — Avril Cabrera, Sofía da Silva *(ajustar quienes participaron en esta sesión)*.
+- **Fecha y participantes:** *[Completar fecha exacta]* — Avril Cabrera, Sofía da Silva
 - **Propósito de la sesión:** Analizar la consigna, `especificacion_tecnica.md`, `knowledge/knowledge_base.md`, las 12 consultas públicas de `inbox/` y `criterios_evaluacion.md`, y redactar el diseño inicial (`docs/diseno.md`) junto con la apertura de la bitácora (`docs/bitacora.md`).
 - **Cambios realizados y evidencia asociada:**
   - Creación de `docs/diseno.md` a partir de `plantillas/diseno.md` con alcance, diagrama de recorrido, responsabilidades por componente, política de estados aplicada a ejemplos reales de `inbox/` y alternativas consideradas.
