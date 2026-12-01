@@ -1,8 +1,8 @@
-# Diseño de la solución
+Diseño de la solución
 
-## Problema y alcance
+Problema y alcance:
 
-El Centro Horizonte (institución educativa ficticia) recibe consultas administrativas y académicas sobre cursos, inscripciones, horarios, calendario y constancias. Actualmente el equipo necesita separar de forma confiable qué consultas pueden responderse automáticamente usando solo la documentación oficial y cuáles deben derivarse a intervención humana.
+El Centro Horizonte recibe consultas administrativas y académicas sobre cursos, inscripciones, horarios, calendario y constancias. Actualmente el equipo necesita separar de forma confiable qué consultas pueden responderse automáticamente usando solo la documentación oficial y cuáles deben derivarse a intervención humana.
 
 ### Qué resuelve el prototipo
 
@@ -20,8 +20,6 @@ El prototipo automatiza el procesamiento por lotes de consultas almacenadas como
 - No incluye interfaz gráfica, envío de correos, bases de datos externas, RAG, embeddings, agentes múltiples ni despliegue público.
 - No actualiza el contenido de consultas ya finalizadas reutilizando el mismo `id`: cada nueva prueba utiliza un identificador nuevo.
 - No intenta resolver casos que requieran criterio administrativo humano, información no publicada o temas fuera del alcance institucional.
-
----
 
 ## Recorrido de una consulta
 
