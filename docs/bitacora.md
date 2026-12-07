@@ -47,3 +47,32 @@ El reparto de liderazgo por módulo (procesador Python, workflow n8n/Gemini, y p
 - **Próximos pasos y responsables:**
   - Confirmar en Discord el nombre del equipo, el reparto inicial de tareas y el protocolo de uso de IA, y subir `docs/diseno.md` y `docs/bitacora.md` al repositorio (`https://github.com/sosoph11/Sistema_consultas.git`) — *Responsables: todo el equipo*.
   - Iniciar la siguiente tarea: preparar y verificar el entorno local (Docker con n8n 2.46.5, Python 3.11+ y clave de Gemini API siguiendo `guia_de_inicio.md`)
+
+
+
+
+### Sesión 2 — Preparación y verificación del entorno local y estrategia de ramas (Tarea 1)
+
+- **Fecha y participantes:** 05/12 — Todo el equipo.
+- **Propósito de la sesión:** Preparar y verificar el entorno local con Python, Docker Compose, n8n 2.46.5, credencial de Google Gemini y acceso a `knowledge_base.md` dentro del contenedor, además de definir la estructura de ramas en GitHub para organizar el trabajo en equipo.
+- **Cambios realizados y evidencia asociada:**
+  - Verificación de Python local: `python --version` → `Python 3.13.17` (cumple requisito ≥ 3.11).
+  - Inicio del servicio con `docker compose up -d --wait` y verificación con `docker compose ps`: contenedor `sistema_consultas-n8n-1` en estado `healthy` expuesto en `127.0.0.1:5678`.
+  - Verificación de versión de n8n: `docker compose exec n8n n8n --version` → `2.46.5`.
+  - Verificación del montaje en solo lectura: `docker compose exec n8n ls -l /files/knowledge/knowledge_base.md` → disponible (`3020` bytes).
+  - Creación de la cuenta local en `http://localhost:5678` y alta de la credencial de Google Gemini API (proyecto en capa gratuita, sin claves guardadas en el repositorio).
+  - Actualización de `docs/bitacora.md` incorporando esta sesión y la estrategia de ramas/PRs para el equipo (subida en la rama `tarea-1-entorno`).
+- **Decisiones y motivos:**
+  - Se conservó `compose.yaml` del starter sin cambios para respetar la versión fijada (`2.46.5`), el puerto `5678` y el montaje de solo lectura en `/files/knowledge`.
+  - Se acordó detener el entorno con `docker compose stop` (evitando `docker compose down -v`) para conservar cuenta local, credenciales y workflows.
+  - Se adoptó un flujo de trabajo con ramas por bloque (`tarea-1-entorno`, `feature/procesador-python`, `feature/workflow-n8n`, `feature/pruebas`, `docs/entrega`) y Pull Requests hacia `main` para ordenar el trabajo en paralelo de los tres integrantes y minimizar conflictos.
+  - Se aclaró que cada integrante creará su propia cuenta local de n8n y cargará su propia API key gratuita de Gemini en su equipo, compartiendo únicamente el repositorio (y más adelante `workflow.json` sin credenciales).
+- **Dificultades y cómo se investigaron:**
+  - Durante el alta de la API key en Google AI Studio y la credencial en n8n surgieron dudas sobre la selección de proyecto y el campo opcional `Allowed HTTP Request Domains`; se utilizó un proyecto en capa gratuita sin facturación y se mantuvieron los valores por defecto en n8n.
+- **Uso de IA o ayuda externa y cómo se verificó:**
+  - Se utilizó un asistente de IA para guiarse paso a paso con Docker Compose en Windows, la configuración de la credencial de Gemini en n8n.
+
+
+- **Próximos pasos y responsables:**
+  - Abrir el Pull Request de `tarea-1-entorno` hacia `main` para revisión en equipo y coordinar por Discord la réplica del entorno en las computadoras de Joaquín y Avril — *Responsables: todo el equipo*.
+  - Confirmar en Discord la asignación de las ramas `feature/workflow-n8n` y `feature/procesador-python` para iniciar la Tarea 2 — *Responsables: todo el equipo*.
