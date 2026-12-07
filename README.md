@@ -42,3 +42,20 @@ Durante el proyecto, reemplacen esta sección con información concreta:
 - Presentación y demostración en `presentacion/README.md`.
 
 Antes de entregar, el README debe describir su solución y contener comandos que hayan comprobado.
+
+
+
+## Ejecución del procesador (`processor.py`)
+
+El programa principal es `processor.py` y utiliza únicamente la biblioteca estándar de Python (3.11 o superior) junto con `call_n8n` en `http_client.py`.
+
+### 1. Configuración
+1. Revisa `config.example.json` como referencia (sin claves ni secretos).
+2. Si necesitas apuntar a otra URL o ruta local, crea un archivo `config.json` en la raíz del proyecto con las claves `webhook_url`, `inbox_dir` y `state_file` (no subas `config.json` al repositorio si contiene datos locales sensibles).
+
+### 2. Ejecutar el procesador
+Desde la raíz del repositorio en la terminal:
+
+* **En Windows:**
+  ```cmd
+  py processor.py
