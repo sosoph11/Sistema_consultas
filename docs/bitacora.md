@@ -47,3 +47,30 @@ El reparto de liderazgo por módulo (procesador Python, workflow n8n/Gemini, y p
 - **Próximos pasos y responsables:**
   - Confirmar en Discord el nombre del equipo, el reparto inicial de tareas y el protocolo de uso de IA, y subir `docs/diseno.md` y `docs/bitacora.md` al repositorio (`https://github.com/sosoph11/Sistema_consultas.git`) — *Responsables: todo el equipo*.
   - Iniciar la siguiente tarea: preparar y verificar el entorno local (Docker con n8n 2.46.5, Python 3.11+ y clave de Gemini API siguiendo `guia_de_inicio.md`)
+
+## Sesión — Implementación del procesador Python (Tarea 2)
+
+- **Fecha y participantes:** 7/12/2026 — Avril Cabrera
+- **Propósito de la sesión:** Implementar `processor.py` para leer consultas desde `inbox/`, validar la estructura de respuestas según el contrato JSON, persistir los estados por identificador (`resolved`, `needs_review`, `error`), contemplar casos borde y documentar la ejecución en `README.md`.
+- **Cambios realizados y evidencia asociada:**
+  - Creación de `processor.py` usando la biblioteca estándar de Python y `call_n8n` desde `http_client.py`, con lectura en UTF-8, omisión de `resolved` y `needs_review`, reintento de `error`, validación de campos/tipos/coherencia/fuentes y manejo de casos borde (`inbox` vacío, consulta vacía, fallos de conexión/respuesta y archivo de estado corrupto).
+  - Documentación de la configuración y ejecución de `processor.py` en `README.md`.
+  - Apertura del Pull Request #2 desde la rama `feat/procesador-python` hacia `main` para revisión entre pares.
+- **Decisiones y motivos:**
+  - Se validó en Python el contrato de respuesta y se restringieron las fuentes a `institucion`, `cursos`, `inscripciones`, `calendario` y `certificaciones` (tratando `horarios` solo como categoría, no como fuente).
+  - Ante un archivo de estado corrupto, se decidió informar el error y detener la ejecución sin sobrescribirlo para proteger los datos existentes.
+  - Se guardó el estado tras cada consulta procesada para conservar avances ante fallos.
+- **Dificultades y cómo se investigaron:**
+  - En Windows el comando `python` no respondía al inicio y se verificó la instalación usando `py --version` (`Python 3.15.2`) y `py -m py_compile processor.py`.
+  - Al ejecutar `py processor.py`, se obtuvo `[WinError 10061]` porque no había un servicio escuchando en el webhook local (`http://127.0.0.1:5678/webhook/consultas`), confirmando que el procesador registra el error de conexión sin romperse.
+- **Uso de IA o ayuda externa y cómo se verificó:**
+  - Se utilizó asistencia de IA para corregir errores en la sintaxis del borrador de `processor.py`.
+  - Se revisó manualmente `http_client.py` para confirmar la firma de `call_n8n` y la excepción `WebhookError`, se comprobó la sintaxis con `py_compile` y se contrastaron los requisitos frente a la consigna y `docs/diseno.md`.
+- **Próximos pasos y responsables:**
+  - Solicitar revisión entre pares del Pull Request #2 (`feat/procesador-python`) antes de fusionarlo a `main`.
+  - Probar `processor.py` contra el workflow de n8n activo y verificar el comportamiento de `resolved`, `needs_review`, `error` y reejecuciones.
+
+
+
+
+
