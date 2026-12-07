@@ -50,7 +50,7 @@ El reparto de liderazgo por módulo (procesador Python, workflow n8n/Gemini, y p
 
 ## Sesión — Implementación del procesador Python (Tarea 2)
 
-- **Fecha y participantes:** 7/12/2026 — Avril Cabrera
+- **Fecha y participantes:** 7/12/2026 — Todo el equipo
 - **Propósito de la sesión:** Implementar `processor.py` para leer consultas desde `inbox/`, validar la estructura de respuestas según el contrato JSON, persistir los estados por identificador (`resolved`, `needs_review`, `error`), contemplar casos borde y documentar la ejecución en `README.md`.
 - **Cambios realizados y evidencia asociada:**
   - Creación de `processor.py` usando la biblioteca estándar de Python y `call_n8n` desde `http_client.py`, con lectura en UTF-8, omisión de `resolved` y `needs_review`, reintento de `error`, validación de campos/tipos/coherencia/fuentes y manejo de casos borde (`inbox` vacío, consulta vacía, fallos de conexión/respuesta y archivo de estado corrupto).
