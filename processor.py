@@ -138,6 +138,13 @@ def process_inbox(config: dict) -> None:
             save_state(state_path, state)
             continue
 
+        if isinstance(response, dict) and response.get("status") == "error":
+            reason = response.get("reason") or "Error técnico informado por n8n."
+            state[query_id] = build_error_record(query_id, str(reason))
+            save_state(state_path, state)
+            print(f"[{query_id}] Error informado por n8n: {reason}")
+            continue
+
         is_valid, error_msg = validate_response(response, query_id)
         if not is_valid:
             print(f"[{query_id}] Respuesta inválida: {error_msg}")

@@ -78,7 +78,7 @@ El reparto de liderazgo por módulo (procesador Python, workflow n8n/Gemini, y p
   - Confirmar en Discord la asignación de las ramas `feature/workflow-n8n` y `feature/procesador-python` para iniciar la Tarea 2 — *Responsables: todo el equipo*.
 
 
-## Sesión 3 — Implementación del procesador Python (Tarea 2)
+### Sesión 3 — Implementación del procesador Python (Tarea 2)
 
 - **Fecha y participantes:** 7/12/2026 — Todo el equipo
 - **Propósito de la sesión:** Implementar `processor.py` para leer consultas desde `inbox/`, validar la estructura de respuestas según el contrato JSON, persistir los estados por identificador (`resolved`, `needs_review`, `error`), contemplar casos borde y documentar la ejecución en `README.md`.
@@ -97,5 +97,5 @@ El reparto de liderazgo por módulo (procesador Python, workflow n8n/Gemini, y p
   - Se utilizó asistencia de IA para corregir errores en la sintaxis del borrador de `processor.py`.
   - Se revisó manualmente `http_client.py` para confirmar la firma de `call_n8n` y la excepción `WebhookError`, se comprobó la sintaxis con `py_compile` y se contrastaron los requisitos frente a la consigna y `docs/diseno.md`.
 - **Próximos pasos y responsables:**
-  - Solicitar revisión entre pares del Pull Request #2 (`feat/procesador-python`) antes de fusionarlo a `main`.
+  - Solicitar revisión entre pares del Pull Request #3 (`feat/procesador-python`) antes de fusionarlo a `main`.
   - Probar `processor.py` contra el workflow de n8n activo y verificar el comportamiento de `resolved`, `needs_review`, `error` y reejecuciones.
