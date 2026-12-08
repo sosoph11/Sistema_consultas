@@ -99,3 +99,28 @@ El reparto de liderazgo por módulo (procesador Python, workflow n8n/Gemini, y p
 - **Próximos pasos y responsables:**
   - Solicitar revisión entre pares del Pull Request #3 (`feat/procesador-python`) antes de fusionarlo a `main`.
   - Probar `processor.py` contra el workflow de n8n activo y verificar el comportamiento de `resolved`, `needs_review`, `error` y reejecuciones.
+
+
+### Sesión 4 — Construcción del workflow de consultas en n8n y Gemini (Tarea 3)
+
+- **Fecha y participantes:** 7/12/2026 —  Todo el equipo
+- **Propósito de la sesión:** Construir desde cero el workflow de n8n que lee `knowledge_base.md`, consulta a Gemini aplicando la política de respuesta y el contrato JSON oficial, probar casos `resolved` y `needs_review`, publicar el endpoint de producción, exportar `workflow.json` y documentar las decisiones en `docs/diseno.md`.
+- **Cambios realizados y evidencia asociada:**
+  - Creación y publicación del workflow de 6 nodos en n8n (`Webhook` → `Read/Write Files from Disk` → `Extract from File` → `Google Gemini` → `Code in JavaScript` → `Respond to Webhook`) y exportación en `workflow.json` (sin credenciales).
+  - Prueba individual de `consulta_001` (*"¿Cómo puedo contactar al área administrativa?"*) tanto en URL de prueba como en URL de producción (`POST http://localhost:5678/webhook/consultas`), devolviendo `status: "resolved"`, `category: "institucion"`, `reason: null` y `sources: ["institucion"]`.
+  - Prueba y refinamiento del prompt con `consulta_002` (*"¿Habrá cursos presenciales en enero?"*): pasó de `resolved` (v1) a `needs_review` (v2) con `answer: null`, motivo claro y `sources: ["cursos", "calendario"]`.
+  - Actualización de `docs/diseno.md` con la arquitectura del workflow y las decisiones del prompt.
+- **Decisiones y motivos:**
+  - Se activó `Output Content as JSON` en Gemini y se añadió un nodo `Code in JavaScript` para normalizar el contrato (preservar `id`, eliminar fuentes duplicadas, garantizar `null` en `answer`/`reason` y devolver `status: "error"` si el parseo falla).
+  - Se sustituyó `gemini-2.5-flash-lite` por `gemini-3.5-flash-lite` ante la baja del modelo para cuentas nuevas, registrando el aviso al mentor.
+- **Dificultades y cómo se investigaron:**
+  - Al ejecutar las pruebas iniciales antes de agregar `Respond to Webhook`, n8n devolvió `No Respond to Webhook node found in the workflow`; se completó la cadena de nodos antes de reintentar.
+  - La API de Gemini devolvió 404 para `models/gemini-2.5-flash-lite` (*"is no longer available to new users. Please update your code to use models/gemini-3.5-flash-lite"*); se verificó el cambio a `models/gemini-3.5-flash-lite` y el nodo respondió correctamente.
+  - En la primera prueba de `consulta_002`, el modelo confundió la ausencia de fechas anunciadas con una negación explícita; se revisó `knowledge_base.md` y se ajustó la regla 5 del prompt.
+  - Al contrastar el contrato oficial de la Tarea 3 con `processor.py` en `main`, se detectó que `processor.py` todavía no incluye las categorías `calendario` y `fuera_de_alcance`, exige texto en `answer`/`reason` en lugar de `null` según estado, y no valida fuentes duplicadas.
+- **Uso de IA o ayuda externa y cómo se verificó:**
+  - Se utilizó un asistente de IA para estructurar el workflow en n8n, redactar y refinar el prompt.
+  - Se verificó cada etapa ejecutando peticiones reales con `curl` contra los endpoints de prueba y producción y contrastando las salidas JSON frente a `knowledge_base.md` y el contrato de la consigna.
+- **Próximos pasos y responsables:**
+  - Abrir el Pull Request de `feature/workflow-n8n` hacia `main` para revisión de Avril y Joaquín.
+  - Ajustar las validaciones de `processor.py` al contrato oficial (`null` en `answer`/`reason`, 7 categorías y fuentes sin duplicados) antes de ejecutar el inbox completo e iniciar la Tarea 4 (integración y pruebas).

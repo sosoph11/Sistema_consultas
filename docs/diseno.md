@@ -21,6 +21,8 @@ El prototipo automatiza el procesamiento por lotes de consultas almacenadas como
 - No actualiza el contenido de consultas ya finalizadas reutilizando el mismo `id`: cada nueva prueba utiliza un identificador nuevo.
 - No intenta resolver casos que requieran criterio administrativo humano, información no publicada o temas fuera del alcance institucional.
 
+
+
 ## Recorrido de una consulta
 
 ```text
@@ -69,3 +71,29 @@ El prototipo automatiza el procesamiento por lotes de consultas almacenadas como
 │  - Si hay fallo técnico/contrato -> registra como error  │
 │  - Persiste diccionario indexado por id en JSON (UTF-8)  │
 └──────────────────────────────────────────────────────────┘
+```
+
+
+## Diseño del workflow de consultas (n8n + Gemini)
+
+### Arquitectura del workflow (`workflow.json`)
+
+Se construyó un flujo lineal de seis nodos en n8n (`2.46.5`), publicado en el endpoint de producción `POST http://localhost:5678/webhook/consultas`:
+
+1. **Webhook (`POST /consultas`):** recibe el JSON enviado por Python (`{"id", "question"}`) y delega la respuesta al nodo `Respond to Webhook`.
+2. **Read/Write Files from Disk:** lee la documentación institucional montada en modo solo lectura desde `/files/knowledge/knowledge_base.md`.
+3. **Extract from File (`Extract From Text File`):** convierte el archivo binario `data` en texto plano bajo el campo `knowledge_base` para inyectarlo completo en el contexto del modelo.
+4. **Google Gemini (`Message a model`):** evalúa la consulta únicamente contra la documentación institucional, con `Simplify Output` y `Output Content as JSON` activados.
+   - **Modelo:** al probar el modelo previsto (`models/gemini-2.5-flash-lite`), la API devolvió error 404 indicando que ya no está disponible para cuentas nuevas y recomendó `models/gemini-3.5-flash-lite`. Se adoptó `gemini-3.5-flash-lite` y se notificó al mentor para validar la sustitución según la consigna.
+5. **Code in JavaScript:** extrae el JSON devuelto en `content.parts[0].text`, garantiza que el campo `id` coincida exactamente con el recibido en el Webhook, filtra y elimina duplicados en `sources` (limitándolas a las 5 fuentes válidas), asegura coherencia de `null` en `answer`/`reason` según `status`, y construye un objeto controlado con `status: "error"` si la salida del modelo no es JSON válido.
+6. **Respond to Webhook:** devuelve el objeto JSON final al cliente HTTP (`processor.py`).
+
+### Decisiones sobre el prompt y refinamiento iterativo
+
+- El prompt queda embebido dentro del nodo de Gemini en `workflow.json` e inyecta dinámicamente el documento completo (`knowledge_base`), el `id` y la `question` en modo expresión.
+- Se definieron reglas explícitas para:
+  - Responder `resolved` solo cuando todas las partes de la consulta tienen respaldo explícito y no requieren intervención humana.
+  - Derivar la consulta completa (`needs_review`) ante ambigüedad, falta de información, casos excepcionales o consultas compuestas donde alguna parte requiera revisión.
+  - Separar **categorías** (7 valores, incluyendo `horarios` y `fuera_de_alcance`) de **fuentes** (5 valores: `institucion`, `cursos`, `inscripciones`, `calendario`, `certificaciones`).
+  
+- **Ajuste clave tras pruebas iniciales:** en la primera versión del prompt, ante *"¿Habrá cursos presenciales en enero?"* (`consulta_002`), Gemini interpretó *"no publica información / no hay fechas anunciadas"* como una negación definitiva y devolvió `resolved`. Se refinó la regla 5 para distinguir estrictamente entre **negación explícita de un hecho** (`resolved`) y **ausencia de información publicada o confirmada** (`needs_review` citando las fuentes donde consta la falta de confirmación). Tras el cambio, `consulta_002` pasó a devolver `needs_review` con `answer: null`, motivo fundamentado y `sources: ["cursos", "calendario"]`.

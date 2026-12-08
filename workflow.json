@@ -1,0 +1,183 @@
+{
+  "name": "Gestion de Consultas - Centro Horizonte",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "consultas",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.2,
+      "position": [
+        0,
+        0
+      ],
+      "id": "7639e337-78ad-44b3-bae9-eac16e5b3443",
+      "name": "Webhook",
+      "webhookId": "8883d66d-12b2-4e93-9b84-f3989b5f4e65"
+    },
+    {
+      "parameters": {
+        "fileSelector": "/files/knowledge/knowledge_base.md",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.readWriteFile",
+      "typeVersion": 1.1,
+      "position": [
+        224,
+        0
+      ],
+      "id": "6099b3f8-7711-4f1f-9dbf-fa62368189a6",
+      "name": "Read/Write Files from Disk"
+    },
+    {
+      "parameters": {
+        "operation": "text",
+        "destinationKey": "knowledge_base",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.extractFromFile",
+      "typeVersion": 1.2,
+      "position": [
+        448,
+        0
+      ],
+      "id": "4471be3a-ed40-4118-908f-acf9c403ca54",
+      "name": "Extract from File"
+    },
+    {
+      "parameters": {
+        "modelId": {
+          "__rl": true,
+          "value": "models/gemini-3.5-flash-lite",
+          "mode": "list",
+          "cachedResultName": "Gemini 3.5 Flash Lite"
+        },
+        "messages": {
+          "values": [
+            {
+              "content": "=Sos el asistente de análisis de consultas del Centro Horizonte.\nTu tarea es leer la documentación institucional y evaluar la consulta recibida para decidir si se puede responder con certeza (\"resolved\") o si debe derivarse a revisión humana (\"needs_review\").\n\nREGLAS OBLIGATORIAS:\n1. Usá ÚNICAMENTE la información explícita de la DOCUMENTACIÓN INSTITUCIONAL provista abajo. NUNCA inventes datos ni uses conocimiento externo.\n2. Usá status = \"resolved\" SOLO si TODAS las partes de la consulta pueden responderse de forma definitiva con información explícita de la documentación y no requieren intervención o gestión humana.\n3. Usá status = \"needs_review\" cuando falte información, la información no esté confirmada o publicada, la consulta sea ambigua (por ejemplo, pregunta por \"el curso\" sin indicar cuál de los cursos ofrecidos), esté fuera de alcance o requiera una gestión humana / caso excepcional / convenio.\n4. Si la consulta tiene varias preguntas y al menos una requiere revisión o no está cubierta por la documentación, derivá la consulta COMPLETA (status = \"needs_review\") y explicá el motivo en \"reason\".\n5. Distinguí estrictamente entre NEGACIÓN EXPLÍCITA y FALTA DE INFORMACIÓN:\n   - Una NEGACIÓN EXPLÍCITA de un hecho o política (por ejemplo: que no tiene sede, no ofrece un servicio o no equivale a un título) SÍ fundamenta una respuesta definitiva (\"resolved\").\n   - Frases que indican ausencia de confirmación o de publicación (por ejemplo: \"no publica información sobre...\", \"no hay información publicada sobre...\", \"no hay horarios confirmados ni fechas anunciadas...\") NO permiten afirmar si algo existirá o estará disponible: debés derivar la consulta (\"needs_review\"), explicar en \"reason\" que no hay información confirmada/publicada al respecto, e incluir en \"sources\" las secciones donde consta esa aclaración.\n6. Elegí exactamente UNA categoría principal en \"category\" entre:\n   \"institucion\", \"cursos\", \"inscripciones\", \"horarios\", \"calendario\", \"certificaciones\", \"fuera_de_alcance\".\n7. En \"sources\" devolvé una lista SIN DUPLICADOS usando ÚNICAMENTE identificadores de secciones consultadas de esta lista de 5:\n   \"institucion\", \"cursos\", \"inscripciones\", \"calendario\", \"certificaciones\".\n   (Nunca pongas \"horarios\" ni \"fuera_de_alcance\" en \"sources\": esas son solo categorías).\n   - Si status = \"resolved\": \"sources\" debe tener al menos una fuente que respalde la respuesta.\n   - Si status = \"needs_review\": incluí las fuentes que justifican la derivación, o [] si está fuera de alcance.\n8. Coherencia estricta de campos:\n   - Si status = \"resolved\": \"answer\" debe ser texto claro y no vacío en español; \"reason\" debe ser null.\n   - Si status = \"needs_review\": \"answer\" debe ser null; \"reason\" debe ser una explicación clara y no vacía en español indicando por qué se deriva.\n9. Devolvé ÚNICAMENTE un objeto JSON válido con exactamente estas 6 claves y sin texto adicional:\n{\n  \"id\": \"{{ $('Webhook').item.json.body.id }}\",\n  \"category\": \"...\",\n  \"status\": \"resolved\" o \"needs_review\",\n  \"answer\": \"...\" o null,\n  \"reason\": null o \"...\",\n  \"sources\": [\"...\"]\n}\n\nDOCUMENTACIÓN INSTITUCIONAL:\n{{ $json.knowledge_base }}\n\nCONSULTA A ANALIZAR:\n- ID: {{ $('Webhook').item.json.body.id }}\n- Pregunta: {{ $('Webhook').item.json.body.question }}"
+            }
+          ]
+        },
+        "jsonOutput": true,
+        "builtInTools": {},
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.googleGemini",
+      "typeVersion": 1.2,
+      "position": [
+        672,
+        0
+      ],
+      "id": "9eebb5af-af80-43d7-88ef-4580ad5ede8d",
+      "name": "Message a model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "hkVsQ5bjttubHoUL",
+          "name": "Proyecto-final"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "const expectedId = $('Webhook').item.json.body?.id ?? '';\n\nconst VALID_SOURCES = new Set([\n  'institucion',\n  'cursos',\n  'inscripciones',\n  'calendario',\n  'certificaciones',\n]);\n\nfunction buildError(reason) {\n  return {\n    id: expectedId,\n    status: 'error',\n    category: null,\n    answer: '',\n    reason,\n    sources: [],\n  };\n}\n\nlet parsed = null;\n\ntry {\n  if ($json && typeof $json.status === 'string' && 'category' in $json) {\n    parsed = $json;\n  } else {\n    let raw =\n      $json?.content?.parts?.[0]?.text ??\n      $json?.text ??\n      $json?.output ??\n      $json?.message?.content ??\n      (typeof $json?.content === 'string' ? $json.content : null);\n\n    if (typeof raw !== 'string') {\n      return buildError('No se pudo extraer texto JSON de la respuesta de Gemini.');\n    }\n\n    raw = raw.trim().replace(/^```json\\s*/i, '').replace(/^```\\s*/i, '').replace(/```$/i, '').trim();\n    parsed = JSON.parse(raw);\n  }\n} catch (err) {\n  return buildError(`Respuesta de Gemini no es JSON válido: ${err.message}`);\n}\n\nconst status = parsed.status;\nconst category = parsed.category ?? 'fuera_de_alcance';\nconst sources = Array.isArray(parsed.sources)\n  ? [...new Set(parsed.sources.filter((s) => typeof s === 'string' && VALID_SOURCES.has(s)))]\n  : [];\n\nif (status === 'resolved') {\n  return {\n    id: expectedId,\n    category,\n    status: 'resolved',\n    answer: typeof parsed.answer === 'string' ? parsed.answer.trim() : '',\n    reason: null,\n    sources,\n  };\n}\n\nif (status === 'needs_review') {\n  return {\n    id: expectedId,\n    category,\n    status: 'needs_review',\n    answer: null,\n    reason: typeof parsed.reason === 'string' ? parsed.reason.trim() : 'Requiere revisión humana.',\n    sources,\n  };\n}\n\nreturn buildError(`Estado inesperado devuelto por Gemini: ${status}`);"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1040,
+        0
+      ],
+      "id": "19bec309-d8c9-4657-a785-cf817590d25a",
+      "name": "Code in JavaScript"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        1264,
+        0
+      ],
+      "id": "24e8c3ed-422d-4e33-8a01-07e1b7fe58ac",
+      "name": "Respond to Webhook"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Read/Write Files from Disk",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read/Write Files from Disk": {
+      "main": [
+        [
+          {
+            "node": "Extract from File",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extract from File": {
+      "main": [
+        [
+          {
+            "node": "Message a model",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Message a model": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "5eddccd6-38b4-4384-8212-dd0e5de574bd",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "129a54eb991d2b6023bc3a1460f6a62c13acea764055e6b977470775aa3a3f6e"
+  },
+  "nodeGroups": [],
+  "id": "1OsV2tLCuH9O6Xye",
+  "tags": []
+}
