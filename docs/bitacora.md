@@ -124,3 +124,22 @@ El reparto de liderazgo por módulo (procesador Python, workflow n8n/Gemini, y p
 - **Próximos pasos y responsables:**
   - Abrir el Pull Request de `feature/workflow-n8n` hacia `main` para revisión de Avril y Joaquín.
   - Ajustar las validaciones de `processor.py` al contrato oficial (`null` en `answer`/`reason`, 7 categorías y fuentes sin duplicados) antes de ejecutar el inbox completo e iniciar la Tarea 4 (integración y pruebas).
+
+### Sesión 5 — Preparación de integración y documentación de la Tarea 4
+
+- **Fecha y participantes:** 10/12/2026 — (avance individual en entorno local)
+- **Propósito de la sesión:** Alinear `processor.py` con el contrato oficial definido en la Tarea 3 (`workflow.json` y `docs/diseno.md`), redactar las instrucciones de ejecución en `README.md` y preparar la plantilla de pruebas y persistencia en `docs/pruebas.md` para la Tarea 4.
+- **Cambios realizados y evidencia asociada:**
+  - Actualización de `processor.py` para aceptar las 7 categorías (`institucion`, `cursos`, `inscripciones`, `horarios`, `calendario`, `certificaciones`, `fuera_de_alcance`), validar `sources` sin duplicados sobre las 5 fuentes permitidas y admitir `null` en `answer` o `reason` según el `status` (`resolved` o `needs_review`), comprobando la sintaxis con `py_compile`.
+  - Redacción de instrucciones de conexión y ejecución en `README.md` y creación del borrador de `docs/pruebas.md` con las secciones de las corridas (12 consultas iniciales, reejecución con el mismo inbox y consulta nueva con ID inédito).
+- **Decisiones y motivos:**
+  - Se adelantó en local la adaptación de `processor.py` y la estructura documental para dejar listo el trabajo previo a la ejecución completa contra el webhook de producción (`POST http://localhost:5678/webhook/consultas`).
+- **Dificultades y cómo se investigaron:**
+  - Docker no corrió en la computadora local al iniciar el trabajo de la sesión; se resolvió avanzando en el código Python y la documentación y coordinando la ejecución con n8n en Docker con el equipo para completar los resultados reales en `docs/pruebas.md`.
+- **Uso de IA o ayuda externa y cómo se verificó:**
+  - Se utilizó asistencia de IA para corroborar la correcta sintaxis del código.
+  - Se verificó la sintaxis de `processor.py` mediante `py_compile` y se contrastaron los campos y reglas frente a la consigna y `docs/diseno.md`; queda pendiente la verificación en ejecución real contra n8n activo en Docker.
+- **Próximos pasos y responsables:**
+  - Ejecutar el procesador apuntando al webhook de producción con n8n activo en Docker, completar los resultados reales de las 3 corridas en `docs/pruebas.md` y abrir el Pull Request hacia `main` para revisión del equipo.
+
+

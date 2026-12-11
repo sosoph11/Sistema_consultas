@@ -59,3 +59,15 @@ Desde la raíz del repositorio en la terminal:
 * **En Windows:**
   ```cmd
   py processor.py
+
+## Conexión y ejecución del sistema completo (Tarea 4)
+
+### Entorno necesario
+- **n8n (2.46.5)** corriendo en Docker mediante el archivo de [Docker Compose](https://utec.hbtn.io/rltoken/bDml5rw8pn5cieTlHPfAdw) del starter, con la documentación institucional montada en modo de solo lectura en `/files/knowledge/knowledge_base.md` y el workflow *Gestion de Consultas - Centro Horizonte* activo y publicado en `http://localhost:5678/webhook/consultas`.
+- **Python 3.11 o posterior** en la máquina anfitriona (fuera del contenedor), utilizando únicamente la biblioteca estándar de Python y el transporte `call_n8n`.
+
+### Pasos para ejecutar
+1. Verificá que la URL de producción (`http://localhost:5678/webhook/consultas`) esté configurada en tu archivo de configuración local (`config.json`, sin subir claves ni credenciales al repositorio).
+2. Ejecutá el procesador desde la raíz del proyecto:
+   ```bash
+   python3 processor.py
