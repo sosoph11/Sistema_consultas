@@ -31,7 +31,7 @@ El prototipo automatiza el procesamiento por lotes de consultas almacenadas como
           ▼
 ┌──────────────────────────────────────────────────────────┐
 │ 1. Procesador en Python (processor.py + http_client.py)  │
-│  - Carga estado persistido (data/resultados.json)        │
+│  - Carga estado persistido (data/state.json)             │
 │    * Si el JSON está corrupto -> detiene con error       │
 │  - Recorre inbox/*.txt ordenados (UTF-8)                 │
 │  - Si id ya está en resolved o needs_review -> omite     │
@@ -97,3 +97,21 @@ Se construyó un flujo lineal de seis nodos en n8n (`2.46.5`), publicado en el e
   - Separar **categorías** (7 valores, incluyendo `horarios` y `fuera_de_alcance`) de **fuentes** (5 valores: `institucion`, `cursos`, `inscripciones`, `calendario`, `certificaciones`).
   
 - **Ajuste clave tras pruebas iniciales:** en la primera versión del prompt, ante *"¿Habrá cursos presenciales en enero?"* (`consulta_002`), Gemini interpretó *"no publica información / no hay fechas anunciadas"* como una negación definitiva y devolvió `resolved`. Se refinó la regla 5 para distinguir estrictamente entre **negación explícita de un hecho** (`resolved`) y **ausencia de información publicada o confirmada** (`needs_review` citando las fuentes donde consta la falta de confirmación). Tras el cambio, `consulta_002` pasó a devolver `needs_review` con `answer: null`, motivo fundamentado y `sources: ["cursos", "calendario"]`.
+
+## Uso responsable de IA
+
+### Datos y alcance
+
+Las entradas son consultas sintéticas y la base institucional ficticia de cinco secciones. La base se incorpora como contexto en cada solicitud a Gemini; no se entrena ni ajusta el modelo con ella. Las personas que consultan pueden expresarse de maneras ambiguas o preguntar sobre información ausente: la política deriva esos casos a revisión humana. La documentación limitada puede quedar desactualizada o no representar todas las situaciones reales, y una respuesta segura en apariencia puede contener errores o una fuente poco pertinente.
+
+### Decisiones, verificación y limitaciones
+
+Python valida estructura y tipos; el workflow aporta la documentación y exige una respuesta fundamentada; el modelo decide la categoría y el estado. Las pruebas se contrastan con la base y el contrato, pero una validación sintáctica no demuestra que la respuesta sea verdadera ni que la fuente respalde cada afirmación. En `docs/pruebas.md` se documenta que una consulta fuera de alcance sobre asesoramiento migratorio fue resuelta en vez de derivarse. Eso podría impedir la revisión humana y dar una falsa impresión de cobertura; afecta a quien necesita una orientación adecuada. El resultado de la consulta 007 también requiere revisar la interpretación de «experiencia» y las fuentes.
+
+La derivación `needs_review` deja constancia de la necesidad de intervención humana; el prototipo no implementa una cola ni envía por sí mismo la consulta a una persona. Conviene definir quién revisa esas consultas y cómo se informa a la persona usuaria. Se probó un prompt que prioriza fuera de alcance y ausencia de información: una primera versión produjo una regresión en la consulta 011, y una segunda pasó los 12 estados y tres casos adicionales en una corrida. Esa segunda versión se incorporó a `workflow.json` en la rama de integración; los ensayos se hicieron con una copia aislada del workflow. Hacen falta revisión humana y pruebas con más variaciones antes de afirmar que el problema está resuelto de forma general. Ver `docs/pruebas.md`.
+
+### Seguridad, privacidad y equidad
+
+La consulta y la base se envían a Google Gemini; el estado JSON queda local y contiene respuestas y motivos. La clave se configura en la credencial local de n8n y no debe incluirse en Git, capturas ni documentación. Antes de compartir, revisar archivos de estado, credenciales, logs y capturas. La base está montada en solo lectura, lo que evita que el contenedor la modifique por esa ruta, pero no garantiza por sí solo la confidencialidad.
+
+Con datos reales aparecerían riesgos de exposición de datos personales y de tratamiento desigual por forma de escribir, idioma o información institucional incompleta. Serían necesarias minimización de datos, control de acceso y conservación, revisión de condiciones aplicables al servicio y pruebas con distintas formas de consulta. El equipo debe evaluar resultados y derivaciones para detectar efectos desiguales; estas medidas son propuestas, no controles demostrados en el prototipo.

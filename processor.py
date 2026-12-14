@@ -3,7 +3,7 @@ import sys
 from pathlib import Path
 from http_client import call_n8n
 
-VALID_CATEGORIES = {"institucion", "cursos", "inscripciones", "horarios", "certificaciones"}
+VALID_CATEGORIES = {"institucion", "cursos", "inscripciones", "horarios", "calendario", "certificaciones", "fuera_de_alcance"}
 VALID_SOURCES = {"institucion", "cursos", "inscripciones", "calendario", "certificaciones"}
 REQUIRED_FIELDS = {"id", "status", "category", "answer", "reason", "sources"}
 
@@ -41,7 +41,7 @@ def build_error_record(query_id: str, reason: str) -> dict:
         "id": query_id,
         "status": "error",
         "category": None,
-        "answer": "",
+        "answer": None,
         "reason": reason,
         "sources": [],
     }
@@ -59,38 +59,41 @@ def validate_response(response: dict, expected_id: str) -> tuple[bool, str]:
         return False, f"El id '{response.get('id')}' no coincide con '{expected_id}'."
 
     status = response.get("status")
-    if status not in {"resolved", "needs_review"}:
+    if not isinstance(status, str) or status not in {"resolved", "needs_review"}:
         return False, f"Estado no permitido: '{status}'."
 
     category = response.get("category")
-    if category not in VALID_CATEGORIES:
+    if not isinstance(category, str) or category not in VALID_CATEGORIES:
         return False, f"Categoría no válida: '{category}'."
 
     answer = response.get("answer")
     reason = response.get("reason")
     sources = response.get("sources")
 
-    if not isinstance(answer, str) or not isinstance(reason, str):
-        return False, "'answer' y 'reason' deben ser texto."
-
     if not isinstance(sources, list) or not all(isinstance(s, str) for s in sources):
         return False, "'sources' debe ser una lista de textos."
+
+    if len(sources) != len(set(sources)):
+        return False, "'sources' no debe contener elementos duplicados."
 
     invalid_sources = [s for s in sources if s not in VALID_SOURCES]
     if invalid_sources:
         return False, f"Fuentes no permitidas: {', '.join(invalid_sources)}."
 
     if status == "resolved":
-        if not answer.strip():
-            return False, "Si status es 'resolved', 'answer' no puede estar vacío."
+        if not isinstance(answer, str) or not answer.strip():
+            return False, "Si status es 'resolved', 'answer' debe ser un texto no vacío."
+        if reason is not None:
+            return False, "Si status es 'resolved', 'reason' debe ser null."
         if not sources:
             return False, "Si status es 'resolved', debe incluir al menos una fuente."
     elif status == "needs_review":
-        if not reason.strip():
-            return False, "Si status es 'needs_review', 'reason' no puede estar vacío."
+        if not isinstance(reason, str) or not reason.strip():
+            return False, "Si status es 'needs_review', 'reason' debe ser un texto no vacío."
+        if answer is not None:
+            return False, "Si status es 'needs_review', 'answer' debe ser null."
 
     return True, ""
-
 
 def process_inbox(config: dict) -> None:
     inbox_dir = Path(config.get("inbox_dir", "inbox"))
