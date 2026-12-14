@@ -3,7 +3,7 @@
 **Integrantes:** Joaquín Vila, Avril Cabrera y Sofía da Silva  
 **Proyecto:** Sistema inteligente de gestión de consultas — Centro Horizonte
 
-*(Enlace a diapositivas de apoyo: se agregará aquí antes de la defensa).*
+*(Enlace a diapositivas: https://canva.link/ou3y55rf0l0zvgu).*
 
 ---
 
