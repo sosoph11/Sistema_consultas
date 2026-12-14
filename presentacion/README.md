@@ -14,7 +14,7 @@ Preparar una copia de prueba con identificadores nuevos y estado separado; no bo
 
 ## Evidencias y límites conocidos
 
-La corrida documentada alcanzó 8 `resolved` y 4 `needs_review` en las 12 consultas después de reintentar una falla HTTP; la consulta 013 se resolvió sin alterar las anteriores. Los detalles están en [pruebas](../docs/pruebas.md). Una consulta adicional sobre asesoramiento migratorio obtuvo `resolved` cuando debía derivarse. Se ensayaron dos prompts separados: el primero corrigió ese caso pero produjo una regresión en la consulta 011; el segundo pasó los estados esperados de los 12 casos y tres adicionales en una corrida. Esa propuesta aún debe revisarse e incorporarse al flujo si el equipo la acepta; una corrida no garantiza su comportamiento general.
+La corrida documentada alcanzó 8 `resolved` y 4 `needs_review` en las 12 consultas después de reintentar una falla HTTP; la consulta 013 se resolvió sin alterar las anteriores. Los detalles están en [pruebas](../docs/pruebas.md). Una consulta adicional sobre asesoramiento migratorio obtuvo `resolved` cuando debía derivarse. Se ensayaron dos prompts separados: el primero corrigió ese caso pero produjo una regresión en la consulta 011; el segundo pasó los estados esperados de los 12 casos y tres adicionales en una corrida. El segundo prompt se incorporó a `workflow.json` en la rama de integración y requiere revisión; una corrida no garantiza su comportamiento general.
 
 ## Preguntas para preparar con todo el equipo
 
