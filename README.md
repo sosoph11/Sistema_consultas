@@ -1,68 +1,82 @@
-# Sistema inteligente de gestión de consultas
+# Sistema inteligente de gestión de consultas — Equipo JAS
 
-El prototipo procesa consultas sobre el Centro Horizonte, una institución ficticia. Python lee los archivos de entrada y conserva el estado; n8n conecta la base institucional con Gemini, y el modelo responde con fuentes o propone revisión humana. El equipo está integrado por Joaquín Vila, Avril Cabrera y Sofía da Silva.
+Prototipo desarrollado por el **Equipo JAS** (**Joaquín Vila**, **Avril Cabrera** y **Sofía da Silva**) para procesar consultas sobre el **Centro Horizonte**, una institución ficticia. Python lee los archivos de entrada y conserva el estado local; n8n conecta la base institucional con Gemini (`gemini-3.5-flash-lite`), y el modelo responde con fuentes verificables o deriva la consulta a revisión humana según la política oficial.
 
-## Por dónde empezar
+## Cómo funciona el sistema
 
-1. Consulten la consigna oficial y las tareas del proyecto en la plataforma.
-2. Consulten los [criterios de evaluación](criterios_evaluacion.md).
-3. Comiencen con las tareas de la plataforma y registren las decisiones del equipo. En «Preparar y verificar el entorno», sigan la [guía de inicio](guia_de_inicio.md).
-4. Durante el diseño, la implementación y las pruebas, consulten la [especificación técnica](especificacion_tecnica.md).
+1. Cada consulta llega como un archivo `.txt` en `inbox/` cuyo nombre sin extensión es su `id` (por ejemplo, `consulta_001.txt` → `consulta_001`).
+2. `processor.py` carga el estado persistido en `data/state.json` (si el JSON está dañado, detiene la ejecución sin sobrescribirlo), omite consultas ya finalizadas (`resolved` o `needs_review`) y procesa las nuevas o en estado `error`.
+3. Mediante `call_n8n` (`http_client.py`), envía `{"id", "question"}` por `POST` al webhook local de n8n (`http://127.0.0.1:5678/webhook/consultas`).
+4. El workflow de n8n (`workflow.json`) lee `knowledge/knowledge_base.md` desde un volumen montado en solo lectura (`/files/knowledge/knowledge_base.md`), envía el documento completo y la consulta a Gemini, y normaliza la salida al contrato JSON de seis campos.
+5. Python valida el contrato (`id`, `category`, `status`, `answer`, `reason`, `sources`), registra fallos técnicos como `error` y guarda los resultados tras cada consulta en `data/state.json`.
 
-La plataforma presenta el proyecto y sus tareas. La especificación define el intercambio de datos y los estados; la guía explica cómo preparar y comprobar las herramientas. Este README se actualizará para explicar cómo funciona y cómo se reproduce la solución del equipo.
+## Documentación del equipo
 
-## Qué incluye el paquete
+| Documento | Contenido |
+|---|---|
+| [`docs/diseno.md`](docs/diseno.md) | Problema, límites, recorrido, responsabilidades, decisiones, arquitectura del workflow y uso responsable de IA |
+| [`docs/bitacora.md`](docs/bitacora.md) | Registro cronológico de sesiones, aportes por integrante, dificultades y uso crítico de IA |
+| [`docs/pruebas.md`](docs/pruebas.md) | 12 consultas públicas, 3 casos adicionales, pruebas técnicas, mejora del prompt con regresión y comparación antes/después |
+| [`presentacion/README.md`](presentacion/README.md) | Presentación del proyecto, guion paso a paso de la demostración en vivo y preguntas para la defensa |
+| [`especificacion_tecnica.md`](especificacion_tecnica.md) | Contrato JSON y política de estados (`resolved`, `needs_review`, `error`) |
+| [`criterios_evaluacion.md`](criterios_evaluacion.md) | Rúbrica pública y evidencias evaluadas |
+| [`guia_de_inicio.md`](guia_de_inicio.md) | Preparación y diagnóstico del entorno local |
+
+## Estructura principal de la entrega
 
 | Archivo o carpeta | Función |
 |---|---|
-| `compose.yaml` | Instancia local de n8n con versión fijada y volumen persistente |
-| `knowledge/knowledge_base.md` | Documentación sintética del Centro Horizonte |
-| `inbox/consulta_*.txt` | Doce consultas públicas de entrada |
-| `http_client.py` | Función `call_n8n` para el transporte HTTP |
-| `config.example.json` | Configuración local de ejemplo, sin claves |
-| `data/.gitkeep` | Carpeta para los archivos de ejecución locales |
-| `plantillas/` | Modelos vacíos de diseño, bitácora y pruebas |
-| `guia_de_inicio.md` | Preparación, verificaciones del entorno y diagnóstico |
-| `especificacion_tecnica.md` | Contrato JSON y política de estados requeridos para implementar y probar |
-| `criterios_evaluacion.md` | Rúbrica pública y evidencias evaluadas |
+| `processor.py` | Procesador por lotes, validación de contrato, persistencia y manejo de errores |
+| `http_client.py` | Función `call_n8n` para el transporte HTTP hacia el webhook local |
+| `reporte.py` | Módulo auxiliar (solo lectura) que resume `data/state.json` por estado/categoría y lista la bandeja de revisión humana |
+| `workflow.json` | Workflow exportado de n8n (6 nodos + prompt integrado, sin credenciales) |
+| `compose.yaml` | Instancia local de n8n `2.46.5` con volumen persistente y montaje solo lectura de `knowledge/` |
+| `config.example.json` | Configuración local de ejemplo, sin claves ni secretos |
+| `knowledge/knowledge_base.md` | Documentación institucional ficticia del Centro Horizonte (5 secciones) |
+| `inbox/consulta_*.txt` | Doce consultas públicas de entrada (`consulta_001.txt` a `consulta_012.txt`) |
+| `data/.gitkeep` | Carpeta local para archivos de estado generados en ejecución (ignorados en Git) |
 
-El procesador y el workflow están implementados en `processor.py` y `workflow.json` conforme al contrato que debe verificarse durante las pruebas.
+## Configuración y ejecución desde una copia limpia
 
-Pueden usar las plantillas de `plantillas/` para crear los documentos de `docs/` al comenzar el primer hito. Si ya escribieron sus documentos, conserven ese trabajo. Las plantillas no son evidencias de trabajo hasta que el equipo las complete.
+### Qué necesitás antes de empezar
 
-## Documentación de la solución
-
-El [diseño](docs/diseno.md) explica el recorrido y el uso responsable de IA; la [bitácora](docs/bitacora.md) registra decisiones y avances; [pruebas](docs/pruebas.md) reúne resultados y limitaciones; y el [guion de presentación](presentacion/README.md) propone una demostración. Las consultas que requieren revisión quedan registradas: el prototipo no implementa su envío automático a una persona.
-
-
-
-## Ejecución del procesador (`processor.py`)
-
-El programa principal es `processor.py` y utiliza únicamente la biblioteca estándar de Python (3.11 o superior) junto con `call_n8n` en `http_client.py`.
-
-### 1. Configuración
-1. Revisa `config.example.json` como referencia (sin claves ni secretos).
-2. Si necesitas apuntar a otra URL o ruta local, crea un archivo `config.json` en la raíz del proyecto con las claves `webhook_url`, `inbox_dir` y `state_file` (no subas `config.json` al repositorio si contiene datos locales sensibles).
-
-### 2. Ejecutar el procesador
-Desde la raíz del repositorio en la terminal:
-
-* **En Windows:**
-  ```cmd
-  py processor.py
-  ```
-
-## Conexión y ejecución del sistema completo (Tarea 4)
-
-### Entorno necesario
-- **n8n (2.46.5)** corriendo con `compose.yaml`, con la documentación institucional montada en modo de solo lectura en `/files/knowledge/knowledge_base.md` y el workflow *Gestion de Consultas - Centro Horizonte* publicado para recibir solicitudes en `http://localhost:5678/webhook/consultas`.
-- **Python 3.11 o posterior** en la máquina anfitriona (fuera del contenedor), utilizando únicamente la biblioteca estándar de Python y el transporte `call_n8n`.
+- **Docker Desktop** instalado y abierto (se encarga de levantar n8n `2.46.5` con la carpeta `knowledge/` en modo solo lectura).
+- **Python 3.11 o superior** instalado en tu computadora (no hace falta instalar librerías extra).
+- Una **clave gratuita (API key) de Google Gemini** para cargar solo en tu n8n local (nunca se sube al repositorio).
 
 ### Pasos para ejecutar
-1. Iniciá Docker Desktop y ejecutá `docker compose up -d --wait` desde la raíz del proyecto. Comprobá el servicio con `docker compose ps`.
-2. Abrí `http://localhost:5678`, importá `workflow.json` si aún no existe, configurá tu credencial de Gemini directamente en n8n y seleccionála en el nodo correspondiente. Publicá el workflow en la instancia local. No compartas ni subas claves o credenciales.
-3. Revisá `config.example.json`. El procesador lo usa por defecto si no existe `config.json`; creá este último solo si necesitás otras rutas o URL. La URL configurada debe apuntar al webhook local.
-4. Ejecutá `py processor.py` en Windows, desde la raíz. El procesador lee `inbox/` y guarda en `data/state.json` salvo que la configuración indique otra ruta. No borres ni sobrescribas un estado existente sin revisarlo: repetir la ejecución omite consultas finalizadas y reintenta errores.
-5. Consultá [las pruebas de integración](docs/pruebas.md), [el diseño](docs/diseno.md) y [la bitácora](docs/bitacora.md). Las consultas y la documentación ficticia se envían a la API de Gemini; la clave no debe incluirse en el repositorio.
 
-En la copia local de revisión se probaron las tres corridas descritas en `docs/pruebas.md`. Los cambios aún requieren revisión del equipo antes de incorporarlos a la rama compartida.
+
+1. Abrí una terminal dentro de la carpeta del proyecto e iniciá n8n:
+   ```bash
+   docker compose up -d --wait
+   ```
+   *(Podés comprobar que quedó listo con `docker compose ps`; tiene que figurar `healthy`).*
+2. Entrá a `http://localhost:5678` desde el navegador, importá `workflow.json`, cargá o elegí tu credencial de **Google Gemini API** en el nodo *Message a model* y **publicá** el workflow.
+3. Corré el procesador desde la carpeta del proyecto:
+   - **En Windows:**
+     ```cmd
+     py processor.py
+     ```
+   - **En Linux/macOS:**
+     ```bash
+     python3 processor.py
+     ```
+   *(El programa usa `config.example.json` automáticamente; solo necesitás crear un `config.json` propio si querés usar otra carpeta o URL).*
+4. Revisá los resultados en `data/state.json`, o ejecutá `py reporte.py` para ver en pantalla un resumen ordenado y la lista de consultas para revisión humana (`needs_review`).
+5. Cuando termines, apagá n8n con `docker compose stop` para no perder tu cuenta ni tu credencial local (evitá `docker compose down -v`).
+
+## Cómo reproducir las pruebas
+
+1. **Probar las 12 consultas:** con n8n prendido y sin un `data/state.json` previo, corré `py processor.py` y compará los resultados con [`docs/pruebas.md`](docs/pruebas.md) (podés correr `py reporte.py` para verlos resumidos).
+2. **Comprobar que no repite consultas terminadas:** volvé a correr `py processor.py` con los mismos archivos. Vas a ver en consola que saltea las consultas en `resolved` y `needs_review`, y solo vuelve a intentar las que estén en `error`.
+3. **Probar una consulta nueva:** trabajando sobre una copia de prueba, agregá un archivo con un nombre nuevo (por ejemplo `consulta_013.txt`) y corré `py processor.py` para comprobar que solo procesa la nueva y deja intactas las 12 anteriores.
+4. **Probar fallos técnicos y recuperación:** sobre una copia de prueba, apagá n8n (`docker compose stop`), agregá una consulta nueva y corré `py processor.py` para comprobar que queda en `error` sin perder el resto; luego volvé a prender n8n (`docker compose up -d --wait`) y ejecutá otra vez para ver cómo se recupera. Si ponés texto roto en una copia de `data/state.json`, el programa muestra un mensaje de error y se detiene sin sobrescribir el archivo.
+
+El detalle de todos los casos probados, sus resultados y la comparación antes/después está en [`docs/pruebas.md`](docs/pruebas.md).
+## Limitaciones conocidas
+
+- **Las respuestas de la IA pueden variar:** Gemini (`gemini-3.5-flash-lite`) no siempre responde exactamente igual en cada corrida, y que haya funcionado bien en estas pruebas no garantiza que acierte en cualquier pregunta nueva.
+- **No avisa automáticamente a una persona:** cuando una consulta queda en `needs_review`, el sistema la guarda en `data/state.json` con su motivo (y se puede listar con `reporte.py`), pero no envía correos ni notificaciones a nadie.
+- **Es un prototipo local con datos ficticios:** se ejecuta manualmente desde la consola usando la base de ejemplo (`knowledge/knowledge_base.md`) y depende de conexión a internet y de la cuota gratuita de Gemini.
+- **Preguntas poco claras:** en `consulta_007`, la palabra «experiencia» no aclara si habla de programación o de experiencia laboral; dejamos esa observación anotada en [`docs/pruebas.md`](docs/pruebas.md) para revisarla con criterio humano.
