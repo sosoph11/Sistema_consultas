@@ -1,8 +1,8 @@
 <div align="center">
   <img src="presentacion/logo-jas.png" alt="Logo Equipo JAS" width="140" />
-  <h1>Sistema Inteligente de Gestión de Consultas</h1>
+  <h1>Sistema inteligente de gestión de consultas — Equipo JAS</h1>
   <p><strong>Centro Horizonte</strong> · Automatización con Python, n8n en Docker y Google Gemini</p>
-  <p><em>Equipo JAS — Joaquín Vila · Avril Cabrera · Sofía da Silva (UTEC)</em></p>
+  <p><em>Joaquín Vila · Avril Cabrera · Sofía da Silva (UTEC)</em></p>
 
   <p>
     <img src="https://img.shields.io/badge/Python-3.11%2B-0E1638?style=for-the-badge&logo=python&logoColor=1AE5BE" alt="Python 3.11+" />
@@ -12,10 +12,12 @@
   </p>
 </div>
 
+---
 
-Prototipo desarrollado por el **Equipo JAS** (**Joaquín Vila**, **Avril Cabrera** y **Sofía da Silva**) para procesar consultas sobre el **Centro Horizonte**, una institución ficticia. Python lee los archivos de entrada y conserva el estado local; n8n conecta la base institucional con Gemini (`gemini-3.5-flash-lite`), y el modelo responde con fuentes verificables o deriva la consulta a revisión humana según la política oficial.
+> [!NOTE]
+> Prototipo desarrollado por el **Equipo JAS** (**Joaquín Vila**, **Avril Cabrera** y **Sofía da Silva**) para procesar consultas sobre el **Centro Horizonte**, una institución ficticia. Python lee los archivos de entrada y conserva el estado local; n8n conecta la base institucional con Gemini (`gemini-3.5-flash-lite`), y el modelo responde con fuentes verificables o deriva la consulta a revisión humana según la política oficial.
 
-## Cómo funciona el sistema
+## $\textsf{\color{#1AE5BE}Cómo\ funciona\ el\ sistema}$
 
 1. Cada consulta llega como un archivo `.txt` en `inbox/` cuyo nombre sin extensión es su `id` (por ejemplo, `consulta_001.txt` → `consulta_001`).
 2. `processor.py` carga el estado persistido en `data/state.json` (si el JSON está dañado, detiene la ejecución sin sobrescribirlo), omite consultas ya finalizadas (`resolved` o `needs_review`) y procesa las nuevas o en estado `error`.
@@ -23,7 +25,7 @@ Prototipo desarrollado por el **Equipo JAS** (**Joaquín Vila**, **Avril Cabrera
 4. El workflow de n8n (`workflow.json`) lee `knowledge/knowledge_base.md` desde un volumen montado en solo lectura (`/files/knowledge/knowledge_base.md`), envía el documento completo y la consulta a Gemini, y normaliza la salida al contrato JSON de seis campos.
 5. Python valida el contrato (`id`, `category`, `status`, `answer`, `reason`, `sources`), registra fallos técnicos como `error` y guarda los resultados tras cada consulta en `data/state.json`.
 
-## Documentación del equipo
+## $\textsf{\color{#818CF8}Documentación\ del\ equipo}$
 
 | Documento | Contenido |
 |---|---|
@@ -35,7 +37,7 @@ Prototipo desarrollado por el **Equipo JAS** (**Joaquín Vila**, **Avril Cabrera
 | [`criterios_evaluacion.md`](criterios_evaluacion.md) | Rúbrica pública y evidencias evaluadas |
 | [`guia_de_inicio.md`](guia_de_inicio.md) | Preparación y diagnóstico del entorno local |
 
-## Estructura principal de la entrega
+## $\textsf{\color{#1AE5BE}Estructura\ principal\ de\ la\ entrega}$
 
 | Archivo o carpeta | Función |
 |---|---|
@@ -49,7 +51,7 @@ Prototipo desarrollado por el **Equipo JAS** (**Joaquín Vila**, **Avril Cabrera
 | `inbox/consulta_*.txt` | Doce consultas públicas de entrada (`consulta_001.txt` a `consulta_012.txt`) |
 | `data/.gitkeep` | Carpeta local para archivos de estado generados en ejecución (ignorados en Git) |
 
-## Configuración y ejecución desde una copia limpia
+## $\textsf{\color{#818CF8}Configuración\ y\ ejecución\ desde\ una\ copia\ limpia}$
 
 ### Qué necesitás antes de empezar
 
@@ -57,8 +59,10 @@ Prototipo desarrollado por el **Equipo JAS** (**Joaquín Vila**, **Avril Cabrera
 - **Python 3.11 o superior** instalado en tu computadora (no hace falta instalar librerías extra).
 - Una **clave gratuita (API key) de Google Gemini** para cargar solo en tu n8n local (nunca se sube al repositorio).
 
-### Pasos para ejecutar
+> [!IMPORTANT]
+> La clave de Google Gemini se configura únicamente dentro de tu instancia local de n8n y nunca se sube al repositorio ni a `workflow.json`.
 
+### Pasos para ejecutar
 
 1. Abrí una terminal dentro de la carpeta del proyecto e iniciá n8n:
    ```bash
@@ -79,7 +83,10 @@ Prototipo desarrollado por el **Equipo JAS** (**Joaquín Vila**, **Avril Cabrera
 4. Revisá los resultados en `data/state.json`, o ejecutá `py reporte.py` para ver en pantalla un resumen ordenado y la lista de consultas para revisión humana (`needs_review`).
 5. Cuando termines, apagá n8n con `docker compose stop` para no perder tu cuenta ni tu credencial local (evitá `docker compose down -v`).
 
-## Cómo reproducir las pruebas
+> [!TIP]
+> Ejecutá `py reporte.py` en cualquier momento para ver el resumen por estado y la bandeja ordenada de revisión humana sin modificar `data/state.json`.
+
+## $\textsf{\color{#1AE5BE}Cómo\ reproducir\ las\ pruebas}$
 
 1. **Probar las 12 consultas:** con n8n prendido y sin un `data/state.json` previo, corré `py processor.py` y compará los resultados con [`docs/pruebas.md`](docs/pruebas.md) (podés correr `py reporte.py` para verlos resumidos).
 2. **Comprobar que no repite consultas terminadas:** volvé a correr `py processor.py` con los mismos archivos. Vas a ver en consola que saltea las consultas en `resolved` y `needs_review`, y solo vuelve a intentar las que estén en `error`.
@@ -87,9 +94,12 @@ Prototipo desarrollado por el **Equipo JAS** (**Joaquín Vila**, **Avril Cabrera
 4. **Probar fallos técnicos y recuperación:** sobre una copia de prueba, apagá n8n (`docker compose stop`), agregá una consulta nueva y corré `py processor.py` para comprobar que queda en `error` sin perder el resto; luego volvé a prender n8n (`docker compose up -d --wait`) y ejecutá otra vez para ver cómo se recupera. Si ponés texto roto en una copia de `data/state.json`, el programa muestra un mensaje de error y se detiene sin sobrescribir el archivo.
 
 El detalle de todos los casos probados, sus resultados y la comparación antes/después está en [`docs/pruebas.md`](docs/pruebas.md).
-## Limitaciones conocidas
 
-- **Las respuestas de la IA pueden variar:** Gemini (`gemini-3.5-flash-lite`) no siempre responde exactamente igual en cada corrida, y que haya funcionado bien en estas pruebas no garantiza que acierte en cualquier pregunta nueva.
+## $\textsf{\color{#818CF8}Limitaciones\ conocidas}$
+
+> [!WARNING]
+> **Las respuestas de la IA pueden variar:** Gemini (`gemini-3.5-flash-lite`) no siempre responde exactamente igual en cada corrida, y que haya funcionado bien en estas pruebas no garantiza que acierte en cualquier pregunta nueva.
+
 - **No avisa automáticamente a una persona:** cuando una consulta queda en `needs_review`, el sistema la guarda en `data/state.json` con su motivo (y se puede listar con `reporte.py`), pero no envía correos ni notificaciones a nadie.
 - **Es un prototipo local con datos ficticios:** se ejecuta manualmente desde la consola usando la base de ejemplo (`knowledge/knowledge_base.md`) y depende de conexión a internet y de la cuota gratuita de Gemini.
 - **Preguntas poco claras:** en `consulta_007`, la palabra «experiencia» no aclara si habla de programación o de experiencia laboral; dejamos esa observación anotada en [`docs/pruebas.md`](docs/pruebas.md) para revisarla con criterio humano.
