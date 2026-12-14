@@ -36,6 +36,7 @@
 | [`especificacion_tecnica.md`](especificacion_tecnica.md) | Contrato JSON y política de estados (`resolved`, `needs_review`, `error`) |
 | [`criterios_evaluacion.md`](criterios_evaluacion.md) | Rúbrica pública y evidencias evaluadas |
 | [`guia_de_inicio.md`](guia_de_inicio.md) | Preparación y diagnóstico del entorno local |
+| [Presentación (Canva)](https://canva.link/ou3y55rf0l0zvgu) | Diapositivas de la defensa oral y video de demostración |
 
 ## $\textsf{\color{#1AE5BE}Estructura\ principal\ de\ la\ entrega}$
 
