@@ -142,4 +142,29 @@ El reparto de liderazgo por módulo (procesador Python, workflow n8n/Gemini, y p
 - **Próximos pasos y responsables:**
   - Ejecutar el procesador apuntando al webhook de producción con n8n activo en Docker, completar los resultados reales de las 3 corridas en `docs/pruebas.md` y abrir el Pull Request hacia `main` para revisión del equipo.
 
+### Sesión 6 — Integración y pruebas locales (Tarea 4)
+
+- **Fecha y participantes:** 13/12/2026 — Joaquín Vila.
+- **Propósito:** Comprobar el recorrido de las consultas, la persistencia y el manejo de errores sin modificar GitHub.
+- **Cambios y evidencia:** Se preparó una copia de la rama `feat/integracion-tarea-4` en el commit `af91d55`. En su `processor.py` se restauró el retorno de éxito del validador y se agregaron comprobaciones de tipo para `status` y `category`. Se importó y publicó el workflow en n8n local; Joaquín configuró su credencial de Gemini sin incorporarla al repositorio. Las salidas y comparaciones se describen en `docs/pruebas.md`.
+- **Resultados:** La primera corrida de las 12 consultas produjo 7 `resolved`, 4 `needs_review` y un error HTTP 500 en la 002. En la segunda se omitieron las 11 finalizadas y la 002 se resolvió al reintentarse: 8 `resolved` y 4 `needs_review` finales, acordes con los estados esperados. En la tercera se procesó solo una consulta 013 nueva, con respuesta correcta de seis semanas, conservando iguales los 12 registros anteriores.
+- **Dificultades y decisiones:** Los registros de n8n mostraron un HTTP 503 durante las pruebas, compatible con una indisponibilidad transitoria, sin confirmar que corresponda al 500 de la 002. Se conservaron los resultados reales y se documentaron por separado las pruebas simuladas. Se señaló para revisión la ambigüedad de «experiencia» en la consulta 007 y sus fuentes.
+- **Verificación:** Se contrastaron las respuestas con la base ficticia y se verificaron casos aislados de validación, errores, persistencia y continuación tras una respuesta malformada. La comparación antes/después completa requerida para la Tarea 5 sigue pendiente.
+- **Próximos pasos:** Revisar con el equipo los cambios y resultados locales, validar la observación sobre la consulta 007 y decidir cómo incorporar las correcciones y la evidencia a la rama compartida mediante el flujo acordado. No se hizo commit, push ni modificación en GitHub durante esta sesión.
+
+### Sesión 7 — Cobertura adicional y preparación de la entrega
+
+- **Fecha y participantes:** 13/12/2026 — Joaquín Vila.
+- **Propósito y evidencia:** Se contrastaron los criterios de evaluación con la copia local; se añadieron la sección de uso responsable en `docs/diseno.md`, tres casos adicionales y la comparación de integración en `docs/pruebas.md`, y un borrador de demostración en `presentacion/README.md`. Se actualizó el README. La consulta adicional sobre duración se ejecutó por Python; las otras dos, directamente por webhook.
+- **Resultados y dificultad:** El modelo resolvió correctamente la duración y la pregunta por certificación internacional, pero devolvió `resolved` ante una consulta sobre asesoramiento migratorio, cuando la política exige `needs_review` por estar fuera de alcance. Se conserva el fallo en la evidencia. Una copia limpia de `af91d55` se detuvo en la primera respuesta válida por la falta de retorno; no completó las 12 consultas. La copia con el retorno corregido había terminado las 12 con un reintento. Las corridas no son simultáneas ni permiten comparar la calidad semántica de todo el conjunto antes y después.
+- **Decisiones y límites:** No se modificó el prompt ni el workflow para ocultar el fallo. Se requiere acordar y evaluar una mejora con el conjunto completo y los casos adicionales. La protección de claves, el alcance de la revisión humana y los riesgos de usar datos reales se explican en el diseño; las propuestas pendientes no se presentan como implementadas.
+- **Próximos pasos:** Joaquín y el equipo deben revisar las pruebas y borradores y poder explicarlos. Quedan pendientes la mejora y regresión de clasificación, revisión humana de la documentación y preparación de la defensa. No se modificó GitHub.
+
+### Sesión 8 — Mejora y regresión del workflow
+
+- **Fecha y participantes:** 13/12/2026 — Joaquín Vila.
+- **Problema y cambio:** El prompt original podía tratar una negación explícita de un servicio fuera de alcance como respuesta definitiva. Se prepararon dos copias separadas en n8n local: la primera prioriza derivar temas fuera de alcance; la segunda agrega que la ausencia de información no resuelve una consulta sobre disponibilidad futura. No se alteró el workflow original durante las pruebas.
+- **Resultados:** La primera versión derivó correctamente asesoramiento migratorio, pero produjo una regresión en la consulta 011. La segunda obtuvo 8 `resolved` y 4 `needs_review` en las 12 consultas y el estado esperado en tres adicionales. Se documentaron ambos resultados en `docs/pruebas.md`. La 007 requiere juicio humano sobre la precisión de «experiencia». Una corrida no garantiza consistencia futura.
+- **Pendientes:** Revisar la propuesta sin credencial, repetir con otras formulaciones si el tiempo permite, decidir su incorporación y preparar la defensa. No se hicieron cambios en GitHub durante esta sesión.
+
 

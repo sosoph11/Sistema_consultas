@@ -59,11 +59,11 @@ def validate_response(response: dict, expected_id: str) -> tuple[bool, str]:
         return False, f"El id '{response.get('id')}' no coincide con '{expected_id}'."
 
     status = response.get("status")
-    if status not in {"resolved", "needs_review"}:
+    if not isinstance(status, str) or status not in {"resolved", "needs_review"}:
         return False, f"Estado no permitido: '{status}'."
 
     category = response.get("category")
-    if category not in VALID_CATEGORIES:
+    if not isinstance(category, str) or category not in VALID_CATEGORIES:
         return False, f"Categoría no válida: '{category}'."
 
     answer = response.get("answer")
@@ -92,6 +92,8 @@ def validate_response(response: dict, expected_id: str) -> tuple[bool, str]:
             return False, "Si status es 'needs_review', 'reason' debe ser un texto no vacío."
         if answer is not None:
             return False, "Si status es 'needs_review', 'answer' debe ser null."
+
+    return True, ""
 
 def process_inbox(config: dict) -> None:
     inbox_dir = Path(config.get("inbox_dir", "inbox"))
