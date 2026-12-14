@@ -1,4 +1,17 @@
-# Sistema inteligente de gestión de consultas — Equipo JAS
+<div align="center">
+  <img src="presentacion/logo-jas.png" alt="Logo Equipo JAS" width="140" />
+  <h1>Sistema Inteligente de Gestión de Consultas</h1>
+  <p><strong>Centro Horizonte</strong> · Automatización con Python, n8n en Docker y Google Gemini</p>
+  <p><em>Equipo JAS — Joaquín Vila · Avril Cabrera · Sofía da Silva (UTEC)</em></p>
+
+  <p>
+    <img src="https://img.shields.io/badge/Python-3.11%2B-0E1638?style=for-the-badge&logo=python&logoColor=1AE5BE" alt="Python 3.11+" />
+    <img src="https://img.shields.io/badge/n8n-2.46.5-6366F1?style=for-the-badge&logo=n8n&logoColor=white" alt="n8n 2.46.5" />
+    <img src="https://img.shields.io/badge/Docker-Compose-0E1638?style=for-the-badge&logo=docker&logoColor=1AE5BE" alt="Docker Compose" />
+    <img src="https://img.shields.io/badge/Gemini-3.5_Flash_Lite-6366F1?style=for-the-badge&logo=googlegemini&logoColor=white" alt="Gemini 3.5 Flash Lite" />
+  </p>
+</div>
+
 
 Prototipo desarrollado por el **Equipo JAS** (**Joaquín Vila**, **Avril Cabrera** y **Sofía da Silva**) para procesar consultas sobre el **Centro Horizonte**, una institución ficticia. Python lee los archivos de entrada y conserva el estado local; n8n conecta la base institucional con Gemini (`gemini-3.5-flash-lite`), y el modelo responde con fuentes verificables o deriva la consulta a revisión humana según la política oficial.
 
